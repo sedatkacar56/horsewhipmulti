@@ -7,16 +7,23 @@ const mpKeyMap = {
   p3: { whip: "b", spur: "v", block: "c" }
 };
 let mpSocket = null, mpPlayerId = null, mpRoomCode = null, mpRoomState = null, mpLocalStarted = false, mpFinishedShown = false;
-const mpHorseSizeKey = "horsewhip.raceView.horseSize";
+let mpFullHorseRoster = null, mpFurlongRanks = [], mpFurlongProgress = 0, mpSetupInitialized = false;
+const mpHorseSizeKey = "horsewhip.raceView.horseSize.v3";
 const mpHorseGapKey = "horsewhip.raceView.horseGap";
+const mpNameModeKey = "horsewhip.raceView.nameMode";
+const mpNameSizeKey = "horsewhip.raceView.nameSize";
+const mpRaceDefaults = { runnerCount: 12, furlongs: 13, whips: 10, spurs: 3, blocks: 5, aiActions: true };
+let mpRaceSettings = { ...mpRaceDefaults };
+let mpHorseSizePct = Math.max(50, Math.min(400, mpReadPreference(mpHorseSizeKey, 100)));
+let mpHorseGapPx = mpReadPreference(mpHorseGapKey, null);
+let mpHorseNameMode = (() => { try { return localStorage.getItem(mpNameModeKey) || "right"; } catch { return "right"; } })();
+let mpHorseNameSize = Math.max(8, Math.min(22, mpReadPreference(mpNameSizeKey, 12)));
 function mpReadPreference(key, fallback) {
   try {
     const value = localStorage.getItem(key);
     return value === null ? fallback : Number(value);
   } catch { return fallback; }
 }
-let mpHorseSizePct = Math.max(50, Math.min(180, mpReadPreference(mpHorseSizeKey, 100)));
-let mpHorseGapPx = mpReadPreference(mpHorseGapKey, null);
 const mpRaceHorseArt = Array.from({ length: 12 }, (_, index) => {
   const image = new Image();
   image.src = `assets/reference-race/horses/Horse${index + 1}.gif`;
@@ -29,14 +36,14 @@ function mpFitMobileTrack() {
   const params = window.gameState?.params;
   if (!horses?.length || !params) return;
   const surface = getRaceSurfaceBounds(params.VIEW_H);
-  const maxGap = Math.max(6, Math.floor((surface.bottom - surface.top) / horses.length));
+  const maxGap = Math.max(6, Math.min(90, Math.floor((surface.bottom - surface.top) / horses.length)));
   const minGap = Math.min(6, maxGap);
   const defaultGap = Math.max(minGap, Math.floor(maxGap * 0.88));
   if (!Number.isFinite(mpHorseGapPx)) mpHorseGapPx = defaultGap;
   mpHorseGapPx = Math.max(minGap, Math.min(maxGap, mpHorseGapPx));
 
   const sizeInput = mp$("mpHorseSize"), gapInput = mp$("mpHorseGap");
-  if (sizeInput) sizeInput.value = String(mpHorseSizePct);
+  if (sizeInput) { sizeInput.max = "400"; sizeInput.value = String(mpHorseSizePct); }
   if (gapInput) {
     gapInput.min = String(minGap);
     gapInput.max = String(maxGap);
@@ -44,6 +51,9 @@ function mpFitMobileTrack() {
   }
   if (mp$("mpHorseSizeValue")) mp$("mpHorseSizeValue").textContent = `${mpHorseSizePct}%`;
   if (mp$("mpHorseGapValue")) mp$("mpHorseGapValue").textContent = `${mpHorseGapPx} px`;
+  if (mp$("mpNameMode")) mp$("mpNameMode").value = mpHorseNameMode;
+  if (mp$("mpNameSize")) mp$("mpNameSize").value = String(mpHorseNameSize);
+  if (mp$("mpNameSizeValue")) mp$("mpNameSizeValue").textContent = `${mpHorseNameSize} px`;
 
   params.laneGap = mpHorseGapPx;
   params.laneOffset = surface.top + mpHorseGapPx / 2;
@@ -53,8 +63,12 @@ function mpFitMobileTrack() {
 
 function mpInstallRaceHorseArt() {
   const horses = window.horses || [];
-  const laneGap = window.gameState?.params?.laneGap || 16;
-  const scale = laneGap * 0.82 / 250 * (mpHorseSizePct / 100);
+  const params = window.gameState?.params;
+  const canvas = mp$("gameCanvas");
+  const canvasHeight = canvas?.getBoundingClientRect().height || params?.VIEW_H || 450;
+  const scaleY = canvasHeight / (params?.VIEW_H || 450);
+  // Match the reference viewer's 160 x 100 sprite at 100%, preserving GIF aspect ratio.
+  const scale = (100 * mpHorseSizePct / 100) / (250 * scaleY);
   horses.forEach((horse, index) => {
     const image = mpRaceHorseArt[index % mpRaceHorseArt.length];
     if (!image.complete || !image.naturalWidth) return;
@@ -82,7 +96,7 @@ function mpRenderRaceHorses() {
   const scaleX = rect.width / params.VIEW_W;
   const scaleY = rect.height / params.VIEW_H;
   const cameraX = window.gameState.cameraX || 0;
-  const labelFont = Math.max(8, Math.min(12, params.laneGap * scaleY * 0.62));
+  const labelFont = mpHorseNameSize;
 
   horses.forEach((horse, index) => {
     const image = mpRaceHorseArt[index % mpRaceHorseArt.length];
@@ -118,9 +132,21 @@ function mpRenderRaceHorses() {
     elements.sprite.style.height = `${height}px`;
     elements.sprite.style.transform = horse.facing === "left" ? "scaleX(-1)" : "none";
     elements.label.textContent = `${index + 1} · ${horse.name}`;
-    elements.label.style.left = `${left + width + 3}px`;
-    elements.label.style.top = `${centerY - labelFont / 2}px`;
+    elements.label.style.display = mpHorseNameMode === "hidden" ? "none" : "block";
     elements.label.style.fontSize = `${labelFont}px`;
+    elements.label.style.textAlign = mpHorseNameMode === "behind" ? "right" : "left";
+    if (mpHorseNameMode === "above") {
+      const labelWidth = Math.max(56, (horse.name || "").length * labelFont * 0.58 + 18);
+      elements.label.style.left = `${centerX - labelWidth / 2}px`;
+      elements.label.style.top = `${top - labelFont - 4}px`;
+    } else if (mpHorseNameMode === "behind") {
+      const labelWidth = Math.max(56, (horse.name || "").length * labelFont * 0.58 + 18);
+      elements.label.style.left = `${left - labelWidth - 3}px`;
+      elements.label.style.top = `${centerY - labelFont / 2}px`;
+    } else {
+      elements.label.style.left = `${left + width + 3}px`;
+      elements.label.style.top = `${centerY - labelFont / 2}px`;
+    }
   });
 }
 window.addEventListener("resize", mpFitMobileTrack, { passive: true });
@@ -136,7 +162,7 @@ mp$("mpViewSettings")?.addEventListener("click", () => {
   const panel = mp$("mpVisualSettings");
   const open = panel.classList.toggle("hidden") === false;
   mp$("mpViewSettings").setAttribute("aria-expanded", String(open));
-  if (open) mpFitMobileTrack();
+  if (open) { mp$("mpRaceSetup").classList.add("hidden"); mp$("mpSetupToggle").setAttribute("aria-expanded", "false"); mpFitMobileTrack(); }
 });
 mp$("mpHorseSize")?.addEventListener("input", (event) => {
   mpHorseSizePct = Number(event.target.value);
@@ -148,6 +174,64 @@ mp$("mpHorseGap")?.addEventListener("input", (event) => {
   mpHorseGapPx = Number(event.target.value);
   try { localStorage.setItem(mpHorseGapKey, String(mpHorseGapPx)); } catch {}
   mpFitMobileTrack();
+});
+mp$("mpNameMode")?.addEventListener("change", (event) => {
+  mpHorseNameMode = event.target.value;
+  try { localStorage.setItem(mpNameModeKey, mpHorseNameMode); } catch {}
+  mpRenderRaceHorses();
+});
+mp$("mpNameSize")?.addEventListener("input", (event) => {
+  mpHorseNameSize = Number(event.target.value);
+  try { localStorage.setItem(mpNameSizeKey, String(mpHorseNameSize)); } catch {}
+  mpFitMobileTrack();
+});
+
+function mpReadRaceSetup() {
+  return {
+    runnerCount: Math.max(2, Math.min(12, Number(mp$("mpRunnerCount")?.value) || 12)),
+    furlongs: Math.max(4, Math.min(20, Number(mp$("mpFurlongs")?.value) || 13)),
+    whips: Math.max(0, Math.min(30, Number(mp$("mpWhipLimit")?.value) || 0)),
+    spurs: Math.max(0, Math.min(15, Number(mp$("mpSpurLimit")?.value) || 0)),
+    blocks: Math.max(0, Math.min(20, Number(mp$("mpBlockLimit")?.value) || 0)),
+    aiActions: !!mp$("mpAiActions")?.checked
+  };
+}
+function mpSetRaceSetupControls(settings, disabled = false, playerCount = 2) {
+  mpRaceSettings = { ...mpRaceDefaults, ...settings };
+  const count = mp$("mpRunnerCount");
+  if (count) {
+    count.min = String(Math.max(2, Math.min(12, playerCount)));
+    count.value = String(Math.max(Number(count.min), Math.min(12, mpRaceSettings.runnerCount)));
+    count.disabled = disabled;
+    mp$("mpRunnerCountValue").textContent = count.value;
+  }
+  for (const [id, key] of [["mpFurlongs", "furlongs"], ["mpWhipLimit", "whips"], ["mpSpurLimit", "spurs"], ["mpBlockLimit", "blocks"]]) {
+    const input = mp$(id); if (input) { input.value = String(mpRaceSettings[key]); input.disabled = disabled; }
+  }
+  const ai = mp$("mpAiActions"); if (ai) { ai.checked = mpRaceSettings.aiActions !== false; ai.disabled = disabled; }
+}
+function mpSendRaceSetup() {
+  if (!mpRoomState?.isHost || mpRoomState.status !== "lobby") return;
+  const playerCount = (mpRoomState.players || []).length;
+  const setup = mpReadRaceSetup();
+  setup.runnerCount = Math.max(playerCount, setup.runnerCount);
+  mpSetRaceSetupControls(setup, false, playerCount);
+  mpSend("settings", { settings: setup });
+}
+mp$("mpSetupToggle")?.addEventListener("click", () => {
+  const panel = mp$("mpRaceSetup");
+  const open = panel.classList.toggle("hidden") === false;
+  mp$("mpSetupToggle").setAttribute("aria-expanded", String(open));
+  if (open) mp$("mpVisualSettings").classList.add("hidden");
+});
+["mpRunnerCount"].forEach((id) => mp$(id)?.addEventListener("input", mpSendRaceSetup));
+["mpFurlongs", "mpWhipLimit", "mpSpurLimit", "mpBlockLimit", "mpAiActions"].forEach((id) => mp$(id)?.addEventListener("change", mpSendRaceSetup));
+mp$("mpStart")?.addEventListener("click", () => mpSend("start", { settings: mpReadRaceSetup() }));
+mp$("mpReplay")?.addEventListener("click", () => mpSend("rematch"));
+mp$("mpBoardToggle")?.addEventListener("click", () => {
+  const board = mp$("mpLeaderboard");
+  const open = board.classList.toggle("is-open");
+  mp$("mpBoardToggle").setAttribute("aria-expanded", String(open));
 });
 
 function mpPopulateHorses() {
@@ -199,8 +283,27 @@ function mpHandle(message) {
     const invite = new URL(location.href); invite.searchParams.set("room", mpRoomCode); history.replaceState({}, "", invite);
     return;
   }
-  if (message.type === "state") { mpRoomState = message; mpRenderRoom(message); }
-  if (message.type === "started") { mpRoomState = { ...mpRoomState, status: "race" }; mpRenderRoom(mpRoomState); mpStartOriginalRace(); }
+  if (message.type === "state") {
+    mpRoomState = message;
+    if (message.settings) mpRaceSettings = { ...mpRaceDefaults, ...message.settings };
+    mpRenderRoom(message);
+  }
+  if (message.type === "started") {
+    if (message.settings) mpRaceSettings = { ...mpRaceDefaults, ...message.settings };
+    mpRoomState = { ...mpRoomState, status: "race", settings: mpRaceSettings };
+    mpFurlongRanks = []; mpFurlongProgress = 0; mpFinishedShown = false;
+    mpRenderRoom(mpRoomState); mpStartOriginalRace();
+  }
+  if (message.type === "raceAgain") {
+    if (message.settings) mpRaceSettings = { ...mpRaceDefaults, ...message.settings };
+    mpRoomState = { ...mpRoomState, status: "lobby", settings: mpRaceSettings };
+    mpFurlongRanks = []; mpFurlongProgress = 0; mpFinishedShown = false; mpLocalStarted = false;
+    mpSetupInitialized = false;
+    if (mpFullHorseRoster && window.horses) window.horses.splice(0, window.horses.length, ...mpFullHorseRoster);
+    document.getElementById("resetBtn")?.click();
+    mpFitMobileTrack();
+    mpRenderLeaderboard();
+  }
   if (message.type === "remoteAction" && mpRoomState?.isHost) mpDispatchAction(message.slot, message.action);
   if (message.type === "raceSnapshot") mpApplySnapshot(message.snapshot);
   if (message.type === "roomClosed") { mp$("mpStatus").textContent = message.message || "Room closed"; mp$("mpActionHint").textContent = "Host disconnected"; }
@@ -211,10 +314,23 @@ function mpRenderRoom(state) {
   mp$("mpRoster").innerHTML = players.map((p) => `<span class="mp-player-pill">${mpEscape(p.name)} · ${mpEscape(p.horse)}${p.id === state.hostId ? " ★" : ""}</span>`).join("");
   mp$("mpStart").classList.toggle("hidden", !state.isHost || state.status !== "lobby");
   mp$("mpStart").disabled = !state.canStart;
+  mp$("mpStart").textContent = `Start · ${state.settings?.runnerCount || 12} horses · ${state.settings?.furlongs || 13}f`;
+  mp$("mpReplay").classList.toggle("hidden", !state.isHost || state.status !== "finished");
   mp$("mpActions").classList.toggle("hidden", state.status !== "race");
+  mp$("mpSetupToggle").classList.toggle("hidden", !state.isHost || state.status !== "lobby");
+  const setupPanel = mp$("mpRaceSetup");
+  if (!state.isHost || state.status !== "lobby") setupPanel.classList.add("hidden");
+  else if (!mpSetupInitialized) {
+    setupPanel.classList.remove("hidden");
+    mp$("mpSetupToggle").setAttribute("aria-expanded", "true");
+    mpSetupInitialized = true;
+  }
+  mpSetRaceSetupControls(state.settings || mpRaceDefaults, !state.isHost || state.status !== "lobby", players.length);
+  mp$("mpLeaderboard").classList.toggle("hidden", !["race", "finished"].includes(state.status));
   const me = players.find((p) => p.id === mpPlayerId);
   if (me) mp$("mpMyHorse").textContent = `${me.horse} · ${me.name}`;
-  if (state.status === "lobby") mp$("mpStatus").textContent = state.isHost ? (state.canStart ? "Ready · you are host" : "Invite at least one more player") : "Waiting for host to start";
+  if (state.status === "lobby") mp$("mpStatus").textContent = state.isHost ? (state.canStart ? "Ready · you are host" : players.length < 2 ? "Invite at least one more player" : "Horse count must include every player") : "Waiting for host to start";
+  if (state.status === "finished" && !state.isHost) mp$("mpStatus").textContent = "Race finished · waiting for host";
 }
 function mpEscape(value) { return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]); }
 function mpJoin(create) {
@@ -222,14 +338,13 @@ function mpJoin(create) {
   const name = mp$("mpName").value.trim(), horse = mp$("mpHorse").value;
   if (!name) { mp$("mpError").textContent = "Enter your name."; mp$("mpName").focus(); return; }
   mpConnect();
-  const join = () => create ? mpSend("create", { name, horse }) : mpSend("join", { name, horse, code: mp$("mpCode").value.trim().toUpperCase() });
+  const join = () => create ? mpSend("create", { name, horse, settings: mpReadRaceSetup() }) : mpSend("join", { name, horse, code: mp$("mpCode").value.trim().toUpperCase() });
   if (mpSocket.readyState === WebSocket.OPEN) join(); else mpSocket.addEventListener("open", join, { once: true });
 }
 mp$("mpCreate").addEventListener("click", () => mpJoin(true));
 mp$("mpJoin").addEventListener("click", () => mpJoin(false));
 mp$("mpCode").addEventListener("input", (event) => { event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
 const queryRoom = new URLSearchParams(location.search).get("room"); if (queryRoom) mp$("mpCode").value = queryRoom.toUpperCase();
-mp$("mpStart").addEventListener("click", () => mpSend("start"));
 mp$("mpCopy").addEventListener("click", async () => {
   const url = `${location.origin}/?room=${mpRoomCode}`;
   try { await navigator.clipboard.writeText(url); mp$("mpCopy").textContent = "Copied"; }
@@ -255,8 +370,11 @@ async function mpStartOriginalRace() {
   const ready = await mpWaitFor(() => window.horses?.length && window.playerSystem && document.getElementById("startBtn") && document.getElementById("horseSelection") && document.getElementById("p1HorseSelect"), 20000);
   if (!ready) { mpLocalStarted = false; mp$("mpActionHint").textContent = "Game did not finish loading. Refresh and rejoin."; return; }
 
-  // Preserve the original two-step start flow: open horse selection, then
-  // choose the room's horses and press the selection panel's Start button.
+  if (!mpFullHorseRoster) mpFullHorseRoster = [...window.horses];
+  else window.horses.splice(0, window.horses.length, ...mpFullHorseRoster);
+  mpApplyRaceSettings();
+
+  // Keep the existing two-step selection flow, then include the requested AI runners.
   const originalStart = document.getElementById("startBtn");
   originalStart.disabled = false;
   originalStart.click();
@@ -278,9 +396,68 @@ async function mpStartOriginalRace() {
   const selectionStart = document.getElementById("confirmSelection");
   if (!selectionStart) { mpLocalStarted = false; mp$("mpActionHint").textContent = "Horse selection Start button was not found."; return; }
   selectionStart.click();
+  mpApplyRaceSettings();
+  mpLimitRaceRunners();
+  mpFitMobileTrack();
+  mpUpdateActionCounts();
   if (!mpRoomState?.isHost) setTimeout(() => document.getElementById("pauseBtn")?.click(), 350);
   mp$("mpActionHint").textContent = mpRoomState?.isHost ? "You are hosting the race" : "Live race · touch an action";
 }
+function mpApplyRaceSettings() {
+  const settings = mpRaceSettings;
+  const params = window.gameState?.params;
+  const startX = Number(params?.START_X) || 50;
+  const furlongs = Math.max(4, Math.min(20, Number(settings.furlongs) || 13));
+  const finishLine = startX + furlongs * 1000;
+  if (params) {
+    params.START_X = startX;
+    params.PPF = 1000;
+    params.finishLine = finishLine;
+    params.FURLONGS_TOTAL = furlongs;
+    params.worldWidth = Math.max(params.worldWidth || 0, finishLine + 1500);
+  }
+  if (window.RACE_PARAMS) {
+    window.RACE_PARAMS.fl = finishLine;
+    window.RACE_PARAMS.furlongs = furlongs;
+    window.RACE_PARAMS.ww = Math.max(window.RACE_PARAMS.ww || 0, finishLine + 1500);
+  }
+  window.mpAiActionsEnabled = settings.aiActions !== false;
+}
+function mpLimitRaceRunners() {
+  const roster = mpFullHorseRoster || window.horses || [];
+  const players = mpRoomState?.players || [];
+  const names = new Set(players.map((player) => player.horse));
+  const selected = roster.filter((horse) => names.has(horse.name));
+  const count = Math.max(players.length, Math.min(roster.length, Number(mpRaceSettings.runnerCount) || 12));
+  for (const horse of roster) {
+    if (selected.length >= count) break;
+    if (!names.has(horse.name)) { selected.push(horse); names.add(horse.name); }
+  }
+  window.horses.splice(0, window.horses.length, ...selected.slice(0, count));
+  window.horses.forEach((horse, index) => { horse.lane = index + 1; });
+
+  const humanHorses = new Set(players.map((player) => player.horse));
+  for (const slot of ["p1", "p2", "p3"]) {
+    const player = window.playerSystem?.[slot];
+    if (!player) continue;
+    player.whipsLeft = Number(mpRaceSettings.whips) || 0;
+    player.spursLeft = Number(mpRaceSettings.spurs) || 0;
+    player.pressuresLeft = Number(mpRaceSettings.blocks) || 0;
+    player.cooldown = player.spurCooldown = player.pressureCooldown = 0;
+    player.isAI = false;
+  }
+  window.horses.forEach((horse) => {
+    if (humanHorses.has(horse.name)) return;
+    horse.whipsLeft = Number(mpRaceSettings.whips) || 0;
+    horse.spursLeft = Number(mpRaceSettings.spurs) || 0;
+    horse.pressuresLeft = Number(mpRaceSettings.blocks) || 0;
+    horse.cooldown = horse.spurCooldown = horse.pressureCooldown = 0;
+    horse._aiTimer = 0;
+  });
+  mpFurlongRanks = [];
+  mpFurlongProgress = 0;
+}
+
 function mpWaitFor(predicate, timeout) {
   return new Promise((resolve) => {
     const started = Date.now();
@@ -298,9 +475,9 @@ function mpDispatchAction(slot, action) {
 function mpUpdateActionCounts() {
   const slot = document.body.dataset.mpSlot, player = window.playerSystem?.[slot];
   if (!player) return;
-  mp$("mpWhips").textContent = `${player.whipsLeft ?? 10} whips`;
-  mp$("mpSpurs").textContent = `${player.spursLeft ?? 3} spurs`;
-  mp$("mpBlocks").textContent = `${player.pressuresLeft ?? 5} blocks`;
+  mp$("mpWhips").textContent = `${player.whipsLeft ?? mpRaceSettings.whips} whips`;
+  mp$("mpSpurs").textContent = `${player.spursLeft ?? mpRaceSettings.spurs} spurs`;
+  mp$("mpBlocks").textContent = `${player.pressuresLeft ?? mpRaceSettings.blocks} blocks`;
 }
 function mpApplySnapshot(snapshot) {
   if (!snapshot || mpRoomState?.isHost) return;
@@ -318,12 +495,50 @@ function mpApplySnapshot(snapshot) {
     window.finishOrder.splice(0, window.finishOrder.length, ...snapshot.finishOrder.map((name) => byName.get(name)).filter(Boolean));
   }
   if (Number.isFinite(snapshot.cameraX) && window.gameState) window.gameState.cameraX = snapshot.cameraX;
+  if (Array.isArray(snapshot.furlongRanks)) mpFurlongRanks = snapshot.furlongRanks;
+  if (Number.isFinite(snapshot.furlongProgress)) mpFurlongProgress = snapshot.furlongProgress;
   window.raceActive = snapshot.raceActive;
   window.raceFinished = snapshot.raceFinished;
+  mpRenderLeaderboard(snapshot);
   for (const [slot, values] of Object.entries(snapshot.players || {})) Object.assign(window.playerSystem?.[slot] || {}, values);
   mpUpdateActionCounts();
   if (snapshot.raceFinished && !mpFinishedShown) { mpFinishedShown = true; window.showResults?.(); window.updateRaceResults?.(); }
 }
+function mpOrdinal(number) {
+  const mod100 = number % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${number}th`;
+  return `${number}${({ 1: "st", 2: "nd", 3: "rd" })[number % 10] || "th"}`;
+}
+function mpRenderLeaderboard(snapshot = null) {
+  const host = mpRoomState?.isHost;
+  const horses = window.horses || [];
+  if (!horses.length || !mp$("mpLeaderboardContent")) return;
+  const ranks = snapshot?.furlongRanks || mpFurlongRanks;
+  const progress = snapshot?.furlongProgress ?? mpFurlongProgress;
+  const finishOrder = snapshot?.finishOrder || (window.finishOrder || []).map((horse) => horse.name);
+  const finishPosition = new Map(finishOrder.map((name, index) => [name, index]));
+  const order = [...horses].sort((a, b) => {
+    const af = finishPosition.has(a.name), bf = finishPosition.has(b.name);
+    return af && bf ? finishPosition.get(a.name) - finishPosition.get(b.name) : af ? -1 : bf ? 1 : b.x - a.x;
+  });
+  const params = window.gameState?.params || {};
+  const distance = Number(params.FURLONGS_TOTAL) || mpRaceSettings.furlongs || 13;
+  const finish = Number(params.finishLine) || 13000, start = Number(params.START_X) || 50;
+  const leaderX = Math.max(start, ...horses.map((horse) => Number(horse.x) || start));
+  const liveFurlong = Math.min(distance, Math.floor((leaderX - start) / (finish - start) * distance) + 1);
+  const columns = ranks.map((_, index) => `<th>F${index + 1}</th>`).join("");
+  const rows = order.map((horse, position) => {
+    const history = ranks.map((furlong) => {
+      const at = furlong.indexOf(horse.name);
+      return `<td>${at < 0 ? "·" : at + 1}</td>`;
+    }).join("");
+    return `<tr class="${position < 3 ? `mp-rank-${position + 1}` : ""}"><td>${mpOrdinal(position + 1)}</td><td>${mpEscape(horse.name)}</td>${history}<td>${Math.round(Math.max(0, (horse.x - start) / Math.max(1, finish - start) * 100))}%</td></tr>`;
+  }).join("");
+  const label = window.raceFinished || mpRoomState?.status === "finished" ? `Final · ${distance} furlongs` : `Furlong ${Math.min(distance, liveFurlong)} of ${distance} · ${Math.round((leaderX - start) / Math.max(1, finish - start) * 100)}%`;
+  mp$("mpLeaderboardContent").innerHTML = `<div class="mp-board-heading"><b>Live standings</b><span>${label}</span></div><div class="mp-board-scroll"><table><thead><tr><th>Place</th><th>Horse</th>${columns}<th>Progress</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  if (!host && mpRoomState?.status === "race") mp$("mpBoardToggle").textContent = `📊 Furlong ${Math.min(distance, liveFurlong)} standings`;
+}
+
 function mpTakeSnapshot() {
   if (!mpRoomCode || !mpRoomState?.isHost || mpRoomState.status !== "race" || !Array.isArray(window.horses)) return;
   const horses = window.horses.map((horse) => {
@@ -335,7 +550,20 @@ function mpTakeSnapshot() {
     const player = window.playerSystem?.[slot]; if (!player) continue;
     players[slot] = { whipsLeft: player.whipsLeft, spursLeft: player.spursLeft, pressuresLeft: player.pressuresLeft, cooldown: player.cooldown, spurCooldown: player.spurCooldown, pressureCooldown: player.pressureCooldown };
   }
-  mpSend("snapshot", { snapshot: { horses, players, finishOrder: (window.finishOrder || []).map((horse) => horse.name), raceActive: !!window.raceActive, raceFinished: !!window.raceFinished, cameraX: window.gameState?.cameraX || 0 } });
+  const params = window.gameState?.params || {};
+  const startX = Number(params.START_X) || 50;
+  const finishLine = Number(params.finishLine) || 13000;
+  const furlongs = Number(params.FURLONGS_TOTAL) || mpRaceSettings.furlongs || 13;
+  const leaderX = Math.max(startX, ...window.horses.map((horse) => Number(horse.x) || startX));
+  mpFurlongProgress = Math.min(furlongs, Math.max(0, Math.floor((leaderX - startX) / (finishLine - startX) * furlongs)));
+  while (mpFurlongRanks.length < mpFurlongProgress) {
+    const order = [...window.horses].sort((a, b) => b.x - a.x).map((horse) => horse.name);
+    mpFurlongRanks.push(order);
+  }
+  const finishOrder = (window.finishOrder || []).map((horse) => horse.name);
+  const snapshot = { horses, players, finishOrder, raceActive: !!window.raceActive, raceFinished: !!window.raceFinished, cameraX: window.gameState?.cameraX || 0, furlongRanks: mpFurlongRanks, furlongProgress: mpFurlongProgress };
+  mpRenderLeaderboard(snapshot);
+  mpSend("snapshot", { snapshot });
 }
 setInterval(() => { if (mpRoomState?.isHost) mpTakeSnapshot(); mpUpdateActionCounts(); }, 100);
 function mpSmoothRemoteRace() {

@@ -36,10 +36,26 @@ function makeCode() {
   let value; do { value = Array.from({ length: 5 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join(""); } while (rooms.has(value));
   return value;
 }
+const DEFAULT_SETTINGS = { runnerCount: 12, furlongs: 13, whips: 10, spurs: 3, blocks: 5, aiActions: true };
+function clampInt(value, fallback, min, max) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.max(min, Math.min(max, Math.round(number))) : fallback;
+}
+function sanitizeSettings(input = {}, base = DEFAULT_SETTINGS) {
+  return {
+    runnerCount: clampInt(input.runnerCount, base.runnerCount, 2, 12),
+    furlongs: clampInt(input.furlongs, base.furlongs, 4, 20),
+    whips: clampInt(input.whips, base.whips, 0, 30),
+    spurs: clampInt(input.spurs, base.spurs, 0, 15),
+    blocks: clampInt(input.blocks, base.blocks, 0, 20),
+    aiActions: typeof input.aiActions === "boolean" ? input.aiActions : base.aiActions
+  };
+}
 function roomState(room, selfId) {
+  const connectedPlayers = room.players.filter((player) => player.connected).length;
   return { type: "state", code: room.code, status: room.status, hostId: room.hostId, selfId,
-    isHost: selfId === room.hostId,
-    canStart: room.status === "lobby" && selfId === room.hostId && room.players.filter((player) => player.connected).length >= 2,
+    isHost: selfId === room.hostId, settings: room.settings,
+    canStart: room.status === "lobby" && selfId === room.hostId && connectedPlayers >= 2 && room.settings.runnerCount >= connectedPlayers,
     players: room.players.map(({ id, name, horse, slot, connected }) => ({ id, name, horse, slot, connected })) };
 }
 function broadcast(room) { for (const player of room.players) send(player.ws, roomState(room, player.id)); }
@@ -68,7 +84,7 @@ wss.on("connection", (ws) => {
     if (!msg || typeof msg.type !== "string") return error(ws, "Invalid message.");
     if (msg.type === "create") {
       if (ws.roomCode) return error(ws, "You already joined a room.");
-      const room = { code: makeCode(), players: [], hostId: null, status: "lobby", snapshot: null };
+      const room = { code: makeCode(), players: [], hostId: null, status: "lobby", snapshot: null, settings: sanitizeSettings(msg.settings) };
       rooms.set(room.code, room);
       addPlayer(ws, room, msg.name, msg.horse);
       if (room.players.length === 0) rooms.delete(room.code);
@@ -82,11 +98,25 @@ wss.on("connection", (ws) => {
     }
     const room = getRoom(ws), player = room && getPlayer(room, ws.playerId);
     if (!room || !player) return error(ws, "Join a room first.");
+    if (msg.type === "settings") {
+      if (player.id !== room.hostId || room.status !== "lobby") return error(ws, "Only the host can change race setup before the race.");
+      room.settings = sanitizeSettings(msg.settings, room.settings);
+      broadcast(room); return;
+    }
     if (msg.type === "start") {
       if (player.id !== room.hostId) return error(ws, "Only the host can start the race.");
-      if (room.status !== "lobby" || room.players.filter((entry) => entry.connected).length < 2) return error(ws, "At least two players must be ready.");
+      const connectedPlayers = room.players.filter((entry) => entry.connected).length;
+      if (room.status !== "lobby" || connectedPlayers < 2) return error(ws, "At least two players must be ready.");
+      room.settings = sanitizeSettings(msg.settings, room.settings);
+      if (room.settings.runnerCount < connectedPlayers) return error(ws, "Set the horse count to at least the number of players.");
       room.status = "race"; room.snapshot = null;
-      for (const entry of room.players) send(entry.ws, { type: "started" });
+      for (const entry of room.players) send(entry.ws, { type: "started", settings: room.settings });
+      broadcast(room); return;
+    }
+    if (msg.type === "rematch") {
+      if (player.id !== room.hostId || room.status !== "finished") return error(ws, "Only the host can return the room to setup after the race.");
+      room.status = "lobby"; room.snapshot = null;
+      for (const entry of room.players) send(entry.ws, { type: "raceAgain", settings: room.settings });
       broadcast(room); return;
     }
     if (msg.type === "action") {
