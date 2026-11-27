@@ -1,3 +1,5 @@
+import { SPRITE_DEFAULTS } from "./js/config/sprite_config.js";
+
 const mp$ = (id) => document.getElementById(id);
 const mpKeyMap = {
   p1: { whip: "w", spur: "q", block: "a" },
@@ -5,6 +7,48 @@ const mpKeyMap = {
   p3: { whip: "b", spur: "v", block: "c" }
 };
 let mpSocket = null, mpPlayerId = null, mpRoomCode = null, mpRoomState = null, mpLocalStarted = false, mpFinishedShown = false;
+
+// The original game uses tightly packed desktop lanes. On phones, spread every
+// runner through the available track and shrink the sprite to match the lane.
+function mpFitMobileTrack() {
+  const horses = window.horses;
+  const params = window.gameState?.params;
+  if (horses?.length && params && matchMedia("(max-width: 900px)").matches) {
+    const top = 30, bottom = 420;
+    const gap = horses.length > 1 ? (bottom - top) / (horses.length - 1) : 28;
+    params.laneOffset = top;
+    params.laneGap = gap;
+    horses.forEach((horse, index) => { horse.y = top + index * gap; });
+    SPRITE_DEFAULTS.scale = Math.min(0.55, Math.max(0.08, gap / 133 * 0.82));
+  }
+  mpInstallRaceHorseArt();
+}
+
+const mpRaceHorseArt = Array.from({ length: 12 }, (_, index) => {
+  const image = new Image();
+  image.src = `assets/reference-race/horses/Horse${index + 1}.gif`;
+  image.onload = mpInstallRaceHorseArt;
+  return image;
+});
+function mpInstallRaceHorseArt() {
+  const horses = window.horses || [];
+  const laneGap = window.gameState?.params?.laneGap || 10;
+  const mobile = matchMedia("(max-width: 900px)").matches;
+  const scale = mobile ? Math.min(0.28, Math.max(0.08, laneGap * 1.25 / 250)) : 0.28;
+  horses.forEach((horse, index) => {
+    const image = mpRaceHorseArt[index % mpRaceHorseArt.length];
+    if (!image.complete || !image.naturalWidth) return;
+    horse.sprite = { img: image, frames: 1, runFrames: 1, scale, nativeGif: true };
+  });
+}
+window.addEventListener("resize", mpFitMobileTrack, { passive: true });
+window.addEventListener("orientationchange", () => setTimeout(mpFitMobileTrack, 150), { passive: true });
+const mpMobileLayoutTimer = setInterval(() => {
+  if (!window.horses?.length || !window.gameState?.params) return;
+  mpFitMobileTrack();
+  mpInstallRaceHorseArt();
+  clearInterval(mpMobileLayoutTimer);
+}, 100);
 
 function mpPopulateHorses() {
   const select = mp$("mpHorse");
@@ -156,8 +200,14 @@ function mpApplySnapshot(snapshot) {
   if (!snapshot || mpRoomState?.isHost) return;
   const localHorses = window.horses || [], byName = new Map(localHorses.map((horse) => [horse.name, horse]));
   for (const update of snapshot.horses || []) {
-    const horse = byName.get(update.name); if (horse) Object.assign(horse, update);
+    const horse = byName.get(update.name);
+    if (horse) {
+      const { x, ...state } = update;
+      Object.assign(horse, state);
+      if (Number.isFinite(x)) horse.mpTargetX = x;
+    }
   }
+  mpFitMobileTrack();
   if (window.finishOrder && Array.isArray(snapshot.finishOrder)) {
     window.finishOrder.splice(0, window.finishOrder.length, ...snapshot.finishOrder.map((name) => byName.get(name)).filter(Boolean));
   }
@@ -181,3 +231,12 @@ function mpTakeSnapshot() {
   mpSend("snapshot", { snapshot: { horses, players, finishOrder: (window.finishOrder || []).map((horse) => horse.name), raceActive: !!window.raceActive, raceFinished: !!window.raceFinished, cameraX: window.gameState?.cameraX || 0 } });
 }
 setInterval(() => { if (mpRoomState?.isHost) mpTakeSnapshot(); mpUpdateActionCounts(); }, 100);
+function mpSmoothRemoteRace() {
+  if (mpRoomState?.status === "race" && !mpRoomState.isHost) {
+    for (const horse of window.horses || []) {
+      if (Number.isFinite(horse.mpTargetX)) horse.x += (horse.mpTargetX - horse.x) * 0.22;
+    }
+  }
+  requestAnimationFrame(mpSmoothRemoteRace);
+}
+requestAnimationFrame(mpSmoothRemoteRace);
