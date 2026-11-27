@@ -102,19 +102,32 @@ document.addEventListener("keydown", (event) => {
 async function mpStartOriginalRace() {
   if (mpLocalStarted) return;
   mpLocalStarted = true;
-  const ready = await mpWaitFor(() => window.horses?.length && document.querySelectorAll("#p1HorseSelect option").length > 1 && document.getElementById("startBtn") && !document.getElementById("startBtn").disabled, 20000);
-  if (!ready) { mp$("mpActionHint").textContent = "Game did not finish loading. Refresh and rejoin."; return; }
+  const ready = await mpWaitFor(() => window.horses?.length && window.playerSystem && document.getElementById("startBtn") && document.getElementById("horseSelection") && document.getElementById("p1HorseSelect"), 20000);
+  if (!ready) { mpLocalStarted = false; mp$("mpActionHint").textContent = "Game did not finish loading. Refresh and rejoin."; return; }
+
+  // Preserve the original two-step start flow: open horse selection, then
+  // choose the room's horses and press the selection panel's Start button.
+  const originalStart = document.getElementById("startBtn");
+  originalStart.disabled = false;
+  originalStart.click();
+  const selectionReady = await mpWaitFor(() => {
+    const panel = document.getElementById("horseSelection");
+    const select = document.getElementById("p1HorseSelect");
+    return panel?.style.display === "block" && select?.options.length > window.horses.length;
+  }, 10000);
+  if (!selectionReady) { mpLocalStarted = false; mp$("mpActionHint").textContent = "Horse selection did not open. Refresh and rejoin."; return; }
+
   const players = mpRoomState?.players || [];
   ["p1", "p2", "p3"].forEach((slot) => {
     const player = players.find((entry) => entry.slot === slot);
     const select = document.getElementById(`${slot}HorseSelect`);
     if (!select) return;
-    const option = player && [...select.options].find((item) => item.textContent.trim() === player.horse);
-    select.value = option ? option.value : "";
+    const horseIndex = player ? window.horses.findIndex((horse) => horse.name === player.horse) : -1;
+    select.value = horseIndex >= 0 ? String(horseIndex) : "";
   });
-  document.getElementById("startBtn").click();
-  await new Promise((resolve) => setTimeout(resolve, 120));
-  document.getElementById("confirmSelection")?.click();
+  const selectionStart = document.getElementById("confirmSelection");
+  if (!selectionStart) { mpLocalStarted = false; mp$("mpActionHint").textContent = "Horse selection Start button was not found."; return; }
+  selectionStart.click();
   if (!mpRoomState?.isHost) setTimeout(() => document.getElementById("pauseBtn")?.click(), 350);
   mp$("mpActionHint").textContent = mpRoomState?.isHost ? "You are hosting the race" : "Live race · touch an action";
 }
