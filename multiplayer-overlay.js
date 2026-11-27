@@ -10,13 +10,13 @@ let mpSocket = null, mpPlayerId = null, mpRoomCode = null, mpRoomState = null, m
 let mpFullHorseRoster = null, mpFurlongRanks = [], mpFurlongProgress = 0, mpSetupInitialized = false;
 const mpHorseSizeKey = "horsewhip.raceView.horseSize.v3";
 const mpHorseGapKey = "horsewhip.raceView.horseGap";
-const mpNameModeKey = "horsewhip.raceView.nameMode";
+const mpNameModeKey = "horsewhip.raceView.nameMode.v2";
 const mpNameSizeKey = "horsewhip.raceView.nameSize";
 const mpRaceDefaults = { runnerCount: 12, furlongs: 13, whips: 10, spurs: 3, blocks: 5, aiActions: true };
 let mpRaceSettings = { ...mpRaceDefaults };
 let mpHorseSizePct = Math.max(50, Math.min(400, mpReadPreference(mpHorseSizeKey, 100)));
 let mpHorseGapPx = mpReadPreference(mpHorseGapKey, null);
-let mpHorseNameMode = (() => { try { return localStorage.getItem(mpNameModeKey) || "right"; } catch { return "right"; } })();
+let mpHorseNameMode = (() => { try { return localStorage.getItem(mpNameModeKey) || "behind"; } catch { return "behind"; } })();
 let mpHorseNameSize = Math.max(8, Math.min(22, mpReadPreference(mpNameSizeKey, 12)));
 function mpReadPreference(key, fallback) {
   try {
@@ -189,7 +189,7 @@ mp$("mpNameSize")?.addEventListener("input", (event) => {
 function mpReadRaceSetup() {
   return {
     runnerCount: Math.max(2, Math.min(12, Number(mp$("mpRunnerCount")?.value) || 12)),
-    furlongs: Math.max(4, Math.min(20, Number(mp$("mpFurlongs")?.value) || 13)),
+    furlongs: Math.max(5, Math.min(24, Number(mp$("mpFurlongs")?.value) || 13)),
     whips: Math.max(0, Math.min(30, Number(mp$("mpWhipLimit")?.value) || 0)),
     spurs: Math.max(0, Math.min(15, Number(mp$("mpSpurLimit")?.value) || 0)),
     blocks: Math.max(0, Math.min(20, Number(mp$("mpBlockLimit")?.value) || 0)),
@@ -232,6 +232,45 @@ mp$("mpBoardToggle")?.addEventListener("click", () => {
   const board = mp$("mpLeaderboard");
   const open = board.classList.toggle("is-open");
   mp$("mpBoardToggle").setAttribute("aria-expanded", String(open));
+});
+
+// Drag the live standings by its heading; keep its last position on this device.
+const mpBoardPositionKey = "horsewhip.raceView.standingsPosition";
+const mpBoard = mp$("mpLeaderboard");
+try {
+  const saved = JSON.parse(localStorage.getItem(mpBoardPositionKey) || "null");
+  if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+    mpBoard.style.left = `${saved.left}px`;
+    mpBoard.style.top = `${saved.top}px`;
+    mpBoard.style.right = "auto";
+    mpBoard.style.transform = "none";
+  }
+} catch {}
+let mpBoardDrag = null;
+mpBoard?.addEventListener("pointerdown", (event) => {
+  if (!event.target.closest(".mp-board-heading")) return;
+  const rect = mpBoard.getBoundingClientRect();
+  mpBoardDrag = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top };
+  mpBoard.classList.add("is-dragging");
+  event.preventDefault();
+});
+window.addEventListener("pointermove", (event) => {
+  if (!mpBoardDrag || event.pointerId !== mpBoardDrag.id) return;
+  const left = Math.max(0, Math.min(innerWidth - mpBoard.offsetWidth, event.clientX - mpBoardDrag.dx));
+  const top = Math.max(0, Math.min(innerHeight - 48, event.clientY - mpBoardDrag.dy));
+  mpBoard.style.left = `${left}px`;
+  mpBoard.style.top = `${top}px`;
+  mpBoard.style.right = "auto";
+  mpBoard.style.transform = "none";
+});
+window.addEventListener("pointerup", (event) => {
+  if (!mpBoardDrag || event.pointerId !== mpBoardDrag.id) return;
+  mpBoardDrag = null;
+  mpBoard.classList.remove("is-dragging");
+  try {
+    const rect = mpBoard.getBoundingClientRect();
+    localStorage.setItem(mpBoardPositionKey, JSON.stringify({ left: rect.left, top: rect.top }));
+  } catch {}
 });
 
 function mpPopulateHorses() {
@@ -407,7 +446,7 @@ function mpApplyRaceSettings() {
   const settings = mpRaceSettings;
   const params = window.gameState?.params;
   const startX = Number(params?.START_X) || 50;
-  const furlongs = Math.max(4, Math.min(20, Number(settings.furlongs) || 13));
+  const furlongs = Math.max(5, Math.min(24, Number(settings.furlongs) || 13));
   const finishLine = startX + furlongs * 1000;
   if (params) {
     params.START_X = startX;
@@ -421,6 +460,7 @@ function mpApplyRaceSettings() {
     window.RACE_PARAMS.furlongs = furlongs;
     window.RACE_PARAMS.ww = Math.max(window.RACE_PARAMS.ww || 0, finishLine + 1500);
   }
+  window.setMultiplayerRaceDistance?.(furlongs);
   window.mpAiActionsEnabled = settings.aiActions !== false;
 }
 function mpLimitRaceRunners() {

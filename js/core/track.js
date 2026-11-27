@@ -68,7 +68,7 @@ export function drawTrack(params, horses) {
   drawRail(trackBottom, worldWidth);
   drawStartGate(START_X, trackTop, trackBottom);
   drawFurlongMarkers(START_X, finishLine, FURLONGS_TOTAL, trackTop, trackBottom);
-  drawFinishLine(finishLine, VIEW_H);
+  drawFinishLine(finishLine, VIEW_H, FURLONGS_TOTAL);
 
   if (VIEW_W > 0) {
     ctx.fillStyle = "rgba(28,48,24,.62)";
@@ -115,12 +115,12 @@ function drawFurlongMarkers(start, finish, total, top, bottom) {
     ctx.lineWidth = 3;
     ctx.font = "bold 11px Arial";
     ctx.textAlign = "center";
-    ctx.strokeText(`${total - furlong + 1}f`, x, Math.max(18, top - 18));
-    ctx.fillText(`${total - furlong + 1}f`, x, Math.max(18, top - 18));
+    ctx.strokeText(`${furlong}f`, x, Math.max(18, top - 18));
+    ctx.fillText(`${furlong}f`, x, Math.max(18, top - 18));
   }
 }
 
-function drawFinishLine(x, height) {
+function drawFinishLine(x, height, totalFurlongs) {
   ctx.fillStyle = "#fff";
   ctx.fillRect(x - 4, 0, 8, height);
   const square = 16;
@@ -131,9 +131,10 @@ function drawFinishLine(x, height) {
     }
   }
   ctx.fillStyle = "rgba(0,0,0,.72)";
-  ctx.fillRect(x - 34, 8, 68, 24);
+  const finishLabel = `FINISH · ${totalFurlongs}f`;
+  ctx.fillRect(x - 52, 8, 104, 24);
   ctx.fillStyle = "#fff";
   ctx.font = "bold 14px Arial";
   ctx.textAlign = "center";
-  ctx.fillText("FINISH", x, 25);
+  ctx.fillText(finishLabel, x, 25);
 }

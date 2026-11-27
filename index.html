@@ -266,7 +266,11 @@
     <label for="mpRunnerCount">Horses in race <output id="mpRunnerCountValue">12</output></label>
     <input id="mpRunnerCount" type="range" min="2" max="12" step="1" value="12">
     <label for="mpFurlongs">Race distance</label>
-    <select id="mpFurlongs"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option selected>13</option><option>14</option><option>16</option><option>18</option><option>20</option></select>
+    <select id="mpFurlongs">
+      <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+      <option>11</option><option>12</option><option selected>13</option><option>14</option><option>15</option><option>16</option>
+      <option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option>
+    </select>
     <div class="mp-action-limits">
       <label for="mpWhipLimit">Whips per player</label><input id="mpWhipLimit" type="number" min="0" max="30" value="10">
       <label for="mpSpurLimit">Spurs per player</label><input id="mpSpurLimit" type="number" min="0" max="15" value="3">
@@ -283,7 +287,7 @@
     <label for="mpHorseGap">Space between horses <output id="mpHorseGapValue">— px</output></label>
     <input id="mpHorseGap" type="range" min="6" max="90" step="1" value="16">
     <label for="mpNameMode">Horse names</label>
-    <select id="mpNameMode"><option value="right">Beside horses</option><option value="behind">Behind horses</option><option value="above">Above horses</option><option value="hidden">Hide names</option></select>
+    <select id="mpNameMode"><option value="behind" selected>Behind horses</option><option value="right">Beside horses</option><option value="above">Above horses</option><option value="hidden">Hide names</option></select>
     <label for="mpNameSize">Name size <output id="mpNameSizeValue">12 px</output></label>
     <input id="mpNameSize" type="range" min="8" max="22" step="1" value="12">
     <small>These settings only change your view.</small>
@@ -311,7 +315,7 @@
       window.RACE_PARAMS.cw = Math.min(1400, Math.max(800, window.innerWidth - 24));
       window.RACE_PARAMS.ch = Math.min(800, Math.max(450, window.innerHeight - 140));
     }
-    if (window.RACE_PARAMS) window.RACE_PARAMS.ww = Math.max(window.RACE_PARAMS.ww || 0, 21550);
+    if (window.RACE_PARAMS) window.RACE_PARAMS.ww = Math.max(window.RACE_PARAMS.ww || 0, 25550);
   </script>
   <script type ="module" src="js/core/sound-manager.js"></script> 
   <script defer src="js/features/commentary-system.js?v=1.0"></script>

@@ -44,7 +44,7 @@ function clampInt(value, fallback, min, max) {
 function sanitizeSettings(input = {}, base = DEFAULT_SETTINGS) {
   return {
     runnerCount: clampInt(input.runnerCount, base.runnerCount, 2, 12),
-    furlongs: clampInt(input.furlongs, base.furlongs, 4, 20),
+    furlongs: clampInt(input.furlongs, base.furlongs, 5, 24),
     whips: clampInt(input.whips, base.whips, 0, 30),
     spurs: clampInt(input.spurs, base.spurs, 0, 15),
     blocks: clampInt(input.blocks, base.blocks, 0, 20),
