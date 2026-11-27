@@ -261,8 +261,17 @@
   <div id="mpRoomBar" class="mp-room-bar hidden">
     <div><b>ROOM <span id="mpRoomCode">-----</span></b><span id="mpStatus">Connecting…</span></div>
     <div id="mpRoster"></div>
-    <div class="mp-room-actions"><button id="mpCopy">Copy invite</button><button id="mpStart" class="mp-primary hidden">Start race</button></div>
+    <div class="mp-room-actions"><button id="mpViewSettings" aria-expanded="false">Race view ⚙</button><button id="mpCopy">Copy invite</button><button id="mpStart" class="mp-primary hidden">Start race</button></div>
   </div>
+
+  <section id="mpVisualSettings" class="mp-visual-settings hidden" aria-label="Race view settings">
+    <div class="mp-visual-title">Race view</div>
+    <label for="mpHorseSize">Horse size <output id="mpHorseSizeValue">100%</output></label>
+    <input id="mpHorseSize" type="range" min="50" max="180" step="5" value="100">
+    <label for="mpHorseGap">Space between horses <output id="mpHorseGapValue">— px</output></label>
+    <input id="mpHorseGap" type="range" min="6" max="40" step="1" value="16">
+    <small>These settings only change your view.</small>
+  </section>
 
   <div id="mpActions" class="mp-actions hidden">
     <div><b id="mpMyHorse">Your horse</b><span id="mpActionHint">Use an action</span></div>
@@ -276,6 +285,12 @@
   <!-- Scripts -->
   <script src="js/data/horses.js"></script>
   <script src="js/config/race_params.js"></script>
+  <script>
+    if (window.RACE_PARAMS && !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+      window.RACE_PARAMS.cw = Math.min(1400, Math.max(800, window.innerWidth - 24));
+      window.RACE_PARAMS.ch = Math.min(800, Math.max(450, window.innerHeight - 140));
+    }
+  </script>
   <script type ="module" src="js/core/sound-manager.js"></script> 
   <script defer src="js/features/commentary-system.js?v=1.0"></script>
   <script defer src="js/features/strategies/strategies.js?v=1.0"></script>
