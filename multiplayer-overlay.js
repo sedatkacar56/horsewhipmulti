@@ -1,4 +1,4 @@
-import { SPRITE_DEFAULTS } from "./js/config/sprite_config.js";
+import { getRaceSurfaceBounds } from "./js/core/race-surface.js";
 
 const mp$ = (id) => document.getElementById(id);
 const mpKeyMap = {
@@ -7,38 +7,120 @@ const mpKeyMap = {
   p3: { whip: "b", spur: "v", block: "c" }
 };
 let mpSocket = null, mpPlayerId = null, mpRoomCode = null, mpRoomState = null, mpLocalStarted = false, mpFinishedShown = false;
-
-// The original game uses tightly packed desktop lanes. On phones, spread every
-// runner through the available track and shrink the sprite to match the lane.
-function mpFitMobileTrack() {
-  const horses = window.horses;
-  const params = window.gameState?.params;
-  if (horses?.length && params && matchMedia("(max-width: 900px)").matches) {
-    const top = 30, bottom = 420;
-    const gap = horses.length > 1 ? (bottom - top) / (horses.length - 1) : 28;
-    params.laneOffset = top;
-    params.laneGap = gap;
-    horses.forEach((horse, index) => { horse.y = top + index * gap; });
-    SPRITE_DEFAULTS.scale = Math.min(0.55, Math.max(0.08, gap / 133 * 0.82));
-  }
-  mpInstallRaceHorseArt();
+const mpHorseSizeKey = "horsewhip.raceView.horseSize";
+const mpHorseGapKey = "horsewhip.raceView.horseGap";
+function mpReadPreference(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : Number(value);
+  } catch { return fallback; }
 }
-
+let mpHorseSizePct = Math.max(50, Math.min(180, mpReadPreference(mpHorseSizeKey, 100)));
+let mpHorseGapPx = mpReadPreference(mpHorseGapKey, null);
 const mpRaceHorseArt = Array.from({ length: 12 }, (_, index) => {
   const image = new Image();
   image.src = `assets/reference-race/horses/Horse${index + 1}.gif`;
   image.onload = mpInstallRaceHorseArt;
   return image;
 });
+
+function mpFitMobileTrack() {
+  const horses = window.horses;
+  const params = window.gameState?.params;
+  if (!horses?.length || !params) return;
+  const surface = getRaceSurfaceBounds(params.VIEW_H);
+  const maxGap = Math.max(6, Math.floor((surface.bottom - surface.top) / horses.length));
+  const minGap = Math.min(6, maxGap);
+  const defaultGap = Math.max(minGap, Math.floor(maxGap * 0.88));
+  if (!Number.isFinite(mpHorseGapPx)) mpHorseGapPx = defaultGap;
+  mpHorseGapPx = Math.max(minGap, Math.min(maxGap, mpHorseGapPx));
+
+  const sizeInput = mp$("mpHorseSize"), gapInput = mp$("mpHorseGap");
+  if (sizeInput) sizeInput.value = String(mpHorseSizePct);
+  if (gapInput) {
+    gapInput.min = String(minGap);
+    gapInput.max = String(maxGap);
+    gapInput.value = String(mpHorseGapPx);
+  }
+  if (mp$("mpHorseSizeValue")) mp$("mpHorseSizeValue").textContent = `${mpHorseSizePct}%`;
+  if (mp$("mpHorseGapValue")) mp$("mpHorseGapValue").textContent = `${mpHorseGapPx} px`;
+
+  params.laneGap = mpHorseGapPx;
+  params.laneOffset = surface.top + mpHorseGapPx / 2;
+  horses.forEach((horse, index) => { horse.y = params.laneOffset + index * mpHorseGapPx; });
+  mpInstallRaceHorseArt();
+}
+
 function mpInstallRaceHorseArt() {
   const horses = window.horses || [];
-  const laneGap = window.gameState?.params?.laneGap || 10;
-  const mobile = matchMedia("(max-width: 900px)").matches;
-  const scale = mobile ? Math.min(0.28, Math.max(0.08, laneGap * 1.25 / 250)) : 0.28;
+  const laneGap = window.gameState?.params?.laneGap || 16;
+  const scale = laneGap * 0.82 / 250 * (mpHorseSizePct / 100);
   horses.forEach((horse, index) => {
     const image = mpRaceHorseArt[index % mpRaceHorseArt.length];
     if (!image.complete || !image.naturalWidth) return;
-    horse.sprite = { img: image, frames: 1, runFrames: 1, scale, nativeGif: true };
+    horse.sprite = { img: image, frames: 1, runFrames: 1, scale, nativeGif: true, nativeGifDom: true };
+  });
+}
+let mpHorseDomLayer = null;
+const mpHorseDomElements = new Map();
+function mpRenderRaceHorses() {
+  const horses = window.horses || [];
+  const params = window.gameState?.params;
+  const canvas = mp$("gameCanvas");
+  if (!horses.length || !params || !canvas) return;
+  if (!mpHorseDomLayer) {
+    mpHorseDomLayer = document.createElement("div");
+    mpHorseDomLayer.className = "mp-horse-art-layer";
+    mpHorseDomLayer.setAttribute("aria-hidden", "true");
+    document.body.append(mpHorseDomLayer);
+  }
+  mpHorseDomLayer.style.display = document.body.classList.contains("mp-active") ? "block" : "none";
+  if (mpHorseDomLayer.style.display === "none") return;
+
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const scaleX = rect.width / params.VIEW_W;
+  const scaleY = rect.height / params.VIEW_H;
+  const cameraX = window.gameState.cameraX || 0;
+  const labelFont = Math.max(8, Math.min(12, params.laneGap * scaleY * 0.62));
+
+  horses.forEach((horse, index) => {
+    const image = mpRaceHorseArt[index % mpRaceHorseArt.length];
+    if (!image.complete || !image.naturalWidth) return;
+    let elements = mpHorseDomElements.get(horse.name);
+    if (!elements) {
+      const sprite = document.createElement("img");
+      const label = document.createElement("span");
+      sprite.className = "mp-horse-art";
+      sprite.alt = "";
+      sprite.draggable = false;
+      label.className = "mp-horse-label";
+      const item = document.createElement("div");
+      item.className = "mp-horse-item";
+      item.append(sprite, label);
+      mpHorseDomLayer.append(item);
+      elements = { item, sprite, label };
+      mpHorseDomElements.set(horse.name, elements);
+    }
+
+    const size = Number(horse.sprite?.scale) || (params.laneGap * 0.82 / 250);
+    const height = image.naturalHeight * size * scaleY;
+    const width = height * image.naturalWidth / image.naturalHeight;
+    const centerX = rect.left + (horse.x - cameraX) * scaleX;
+    const centerY = rect.top + horse.y * scaleY;
+    const left = centerX - width / 2;
+    const top = centerY - height / 2;
+    elements.item.style.zIndex = String(10 + index);
+    if (elements.sprite.getAttribute("src") !== image.src) elements.sprite.src = image.src;
+    elements.sprite.style.left = `${left}px`;
+    elements.sprite.style.top = `${top}px`;
+    elements.sprite.style.width = `${width}px`;
+    elements.sprite.style.height = `${height}px`;
+    elements.sprite.style.transform = horse.facing === "left" ? "scaleX(-1)" : "none";
+    elements.label.textContent = `${index + 1} · ${horse.name}`;
+    elements.label.style.left = `${left + width + 3}px`;
+    elements.label.style.top = `${centerY - labelFont / 2}px`;
+    elements.label.style.fontSize = `${labelFont}px`;
   });
 }
 window.addEventListener("resize", mpFitMobileTrack, { passive: true });
@@ -49,6 +131,24 @@ const mpMobileLayoutTimer = setInterval(() => {
   mpInstallRaceHorseArt();
   clearInterval(mpMobileLayoutTimer);
 }, 100);
+
+mp$("mpViewSettings")?.addEventListener("click", () => {
+  const panel = mp$("mpVisualSettings");
+  const open = panel.classList.toggle("hidden") === false;
+  mp$("mpViewSettings").setAttribute("aria-expanded", String(open));
+  if (open) mpFitMobileTrack();
+});
+mp$("mpHorseSize")?.addEventListener("input", (event) => {
+  mpHorseSizePct = Number(event.target.value);
+  try { localStorage.setItem(mpHorseSizeKey, String(mpHorseSizePct)); } catch {}
+  mpInstallRaceHorseArt();
+  mpFitMobileTrack();
+});
+mp$("mpHorseGap")?.addEventListener("input", (event) => {
+  mpHorseGapPx = Number(event.target.value);
+  try { localStorage.setItem(mpHorseGapKey, String(mpHorseGapPx)); } catch {}
+  mpFitMobileTrack();
+});
 
 function mpPopulateHorses() {
   const select = mp$("mpHorse");
@@ -211,6 +311,7 @@ function mpApplySnapshot(snapshot) {
   if (window.finishOrder && Array.isArray(snapshot.finishOrder)) {
     window.finishOrder.splice(0, window.finishOrder.length, ...snapshot.finishOrder.map((name) => byName.get(name)).filter(Boolean));
   }
+  if (Number.isFinite(snapshot.cameraX) && window.gameState) window.gameState.cameraX = snapshot.cameraX;
   window.raceActive = snapshot.raceActive;
   window.raceFinished = snapshot.raceFinished;
   for (const [slot, values] of Object.entries(snapshot.players || {})) Object.assign(window.playerSystem?.[slot] || {}, values);
@@ -232,6 +333,7 @@ function mpTakeSnapshot() {
 }
 setInterval(() => { if (mpRoomState?.isHost) mpTakeSnapshot(); mpUpdateActionCounts(); }, 100);
 function mpSmoothRemoteRace() {
+  mpRenderRaceHorses();
   if (mpRoomState?.status === "race" && !mpRoomState.isHost) {
     for (const horse of window.horses || []) {
       if (Number.isFinite(horse.mpTargetX)) horse.x += (horse.mpTargetX - horse.x) * 0.22;

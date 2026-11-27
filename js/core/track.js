@@ -1,10 +1,12 @@
 import { ctx } from "./canvas.js";
+import { getRaceSurfaceBounds } from "./race-surface.js";
 
-const TRACK_ART = "../../assets/reference-race/track/";
-const LAYER_HEIGHTS = [90, 70, 90, 280, 47, 31, 120];
-const trackLayers = LAYER_HEIGHTS.map((_, index) => loadImage(`${TRACK_ART}${index + 1}.jpg`));
+const TRACK_ART = "assets/reference-race/track/";
+const TOP_LAYERS = [90, 70, 90];
+const BOTTOM_LAYERS = [47, 31, 120];
+const trackLayers = Array.from({ length: 7 }, (_, index) => loadImage(`${TRACK_ART}${index + 1}.jpg`));
 const furlongMarker = loadImage(`${TRACK_ART}mr.png`);
-const pageBackground = loadImage("../../assets/reference-race/bg.jpg");
+const pageBackground = loadImage("assets/reference-race/bg.jpg");
 
 function loadImage(src) {
   const image = new Image();
@@ -19,64 +21,66 @@ function drawTiled(image, y, height, width) {
   }
 }
 
+function drawBands(indices, sourceHeights, y, height, width) {
+  const total = sourceHeights.reduce((sum, value) => sum + value, 0);
+  let offset = y;
+  indices.forEach((index, position) => {
+    const layerHeight = height * sourceHeights[position] / total;
+    drawTiled(trackLayers[index], offset, layerHeight, width);
+    offset += layerHeight;
+  });
+}
+
 export function drawTrack(params, horses) {
   const {
     VIEW_W, VIEW_H, worldWidth, laneGap, laneOffset, finishLine,
     FURLONGS_TOTAL, START_X
   } = params;
+  const surface = getRaceSurfaceBounds(VIEW_H);
+  const topBand = surface.top - 10;
+  const bottomBand = VIEW_H - surface.bottom - 10;
 
-  ctx.fillStyle = "#4c8738";
+  ctx.fillStyle = "#477d34";
   ctx.fillRect(0, 0, worldWidth, VIEW_H);
-
   const grass = trackLayers[3];
-  if (grass.complete && grass.naturalWidth) {
-    drawTiled(grass, 0, VIEW_H, worldWidth);
-  } else if (pageBackground.complete && pageBackground.naturalWidth) {
-    drawTiled(pageBackground, 0, VIEW_H, worldWidth);
-  }
+  if (grass.complete && grass.naturalWidth) drawTiled(grass, 0, VIEW_H, worldWidth);
+  else if (pageBackground.complete && pageBackground.naturalWidth) drawTiled(pageBackground, 0, VIEW_H, worldWidth);
 
-  const sourceHeight = LAYER_HEIGHTS.reduce((sum, height) => sum + height, 0);
-  const scaleY = Math.min(1, VIEW_H / sourceHeight);
-  let y = 0;
-  trackLayers.forEach((image, index) => {
-    const height = LAYER_HEIGHTS[index] * scaleY;
-    if (index !== 3) drawTiled(image, y, height, worldWidth);
-    y += height;
-  });
+  drawBands([0, 1, 2], TOP_LAYERS, 0, topBand, worldWidth);
+  drawBands([4, 5, 6], BOTTOM_LAYERS, VIEW_H - bottomBand, bottomBand, worldWidth);
 
-  const topRail = laneOffset - laneGap / 2 - 8;
-  const bottomRail = laneOffset - laneGap / 2 + horses.length * laneGap;
+  const trackTop = Math.max(surface.top, laneOffset - laneGap / 2);
+  const trackBottom = Math.min(surface.bottom, trackTop + horses.length * laneGap);
   ctx.save();
-  ctx.strokeStyle = "rgba(255,255,255,.52)";
-  ctx.lineWidth = 2;
-  ctx.setLineDash([10, 7]);
+  ctx.strokeStyle = "rgba(255,255,255,.18)";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([7, 11]);
   for (let index = 1; index < horses.length; index++) {
-    const laneY = laneOffset - laneGap / 2 + index * laneGap;
+    const laneY = laneOffset + (index - 0.5) * laneGap;
     ctx.beginPath();
     ctx.moveTo(0, laneY);
     ctx.lineTo(worldWidth, laneY);
     ctx.stroke();
   }
-  ctx.setLineDash([]);
   ctx.restore();
 
-  drawRail(topRail, worldWidth);
-  drawRail(bottomRail, worldWidth);
-  drawStartGate(START_X, topRail, bottomRail);
-  drawFurlongMarkers(START_X, finishLine, FURLONGS_TOTAL, topRail, bottomRail);
+  drawRail(trackTop, worldWidth);
+  drawRail(trackBottom, worldWidth);
+  drawStartGate(START_X, trackTop, trackBottom);
+  drawFurlongMarkers(START_X, finishLine, FURLONGS_TOTAL, trackTop, trackBottom);
   drawFinishLine(finishLine, VIEW_H);
 
   if (VIEW_W > 0) {
-    ctx.fillStyle = "rgba(28,48,24,.58)";
-    ctx.fillRect(30, topRail, 4, Math.max(0, bottomRail - topRail));
+    ctx.fillStyle = "rgba(28,48,24,.62)";
+    ctx.fillRect(30, trackTop, 4, Math.max(0, trackBottom - trackTop));
   }
 }
 
 function drawRail(y, width) {
-  ctx.fillStyle = "#ded9c8";
-  ctx.fillRect(0, y, width, 5);
-  ctx.fillStyle = "#727b78";
-  for (let x = 0; x < width; x += 38) ctx.fillRect(x, y - 3, 4, 11);
+  ctx.fillStyle = "#eee9d7";
+  ctx.fillRect(0, y, width, 4);
+  ctx.fillStyle = "#717872";
+  for (let x = 0; x < width; x += 36) ctx.fillRect(x, y - 3, 4, 10);
 }
 
 function drawStartGate(x, top, bottom) {
@@ -94,9 +98,9 @@ function drawFurlongMarkers(start, finish, total, top, bottom) {
   for (let furlong = 1; furlong <= total; furlong++) {
     const x = start + (finish - start) * (furlong / total);
     ctx.save();
-    ctx.strokeStyle = "rgba(255,255,255,.72)";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = "rgba(255,255,255,.62)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([7, 9]);
     ctx.beginPath();
     ctx.moveTo(x, top);
     ctx.lineTo(x, bottom);
@@ -104,18 +108,15 @@ function drawFurlongMarkers(start, finish, total, top, bottom) {
     ctx.restore();
 
     if (furlongMarker.complete && furlongMarker.naturalWidth) {
-      ctx.drawImage(furlongMarker, x - 20, Math.max(4, top - 52), 40, 40);
-    } else {
-      ctx.fillStyle = "#eee4c6";
-      ctx.fillRect(x - 16, Math.max(4, top - 30), 32, 20);
+      ctx.drawImage(furlongMarker, x - 18, Math.max(4, top - 42), 36, 36);
     }
     ctx.fillStyle = "#fff";
     ctx.strokeStyle = "#111";
     ctx.lineWidth = 3;
-    ctx.font = "bold 12px Arial";
+    ctx.font = "bold 11px Arial";
     ctx.textAlign = "center";
-    ctx.strokeText(`${total - furlong + 1}f`, x, Math.max(18, top - 25));
-    ctx.fillText(`${total - furlong + 1}f`, x, Math.max(18, top - 25));
+    ctx.strokeText(`${total - furlong + 1}f`, x, Math.max(18, top - 18));
+    ctx.fillText(`${total - furlong + 1}f`, x, Math.max(18, top - 18));
   }
 }
 

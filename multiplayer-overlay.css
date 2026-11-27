@@ -22,3 +22,20 @@ body.mp-active {
   background-repeat: no-repeat;
   background-attachment: fixed;
 }
+
+
+/* Animated GIF horses sit above the canvas so the browser can advance their frames. */
+.mp-horse-art-layer{position:fixed;inset:0;z-index:10003;pointer-events:none;overflow:hidden;display:none}
+.mp-horse-item{position:absolute;inset:0;pointer-events:none}
+.mp-horse-art,.mp-horse-label{position:fixed;pointer-events:none}
+.mp-horse-art{object-fit:contain;max-width:none}
+.mp-horse-label{z-index:2;padding:1px 4px;border-radius:4px;background:rgba(12,22,16,.72);color:#fff;font:700 10px/1.2 system-ui,sans-serif;white-space:nowrap;text-shadow:0 1px 2px #000}
+.mp-visual-settings{position:fixed;z-index:20002;top:62px;right:12px;width:min(300px,calc(100vw - 24px));padding:14px;border:1px solid #748676;border-radius:13px;background:#101a15f2;color:#f4f5ed;box-shadow:0 6px 24px #0008;font:13px system-ui,sans-serif}
+.mp-visual-settings.hidden{display:none}
+.mp-visual-title{font-weight:850;color:#f4c85a;margin-bottom:8px}
+.mp-visual-settings label{display:flex;justify-content:space-between;gap:12px;margin:10px 0 5px;font-weight:700}
+.mp-visual-settings output{color:#d6dfd5;font-variant-numeric:tabular-nums}
+.mp-visual-settings input[type=range]{width:100%;min-height:28px;accent-color:#f4c85a;touch-action:pan-y}
+.mp-visual-settings small{display:block;color:#bdc9bd;margin-top:5px}
+@media(max-width:700px){.mp-visual-settings{top:calc(53px + env(safe-area-inset-top));right:8px;width:min(280px,calc(100vw - 16px));padding:12px}.mp-horse-label{font-size:9px}}
+@media(max-width:900px) and (orientation:landscape){.mp-visual-settings{top:calc(50px + env(safe-area-inset-top));right:8px;width:245px;padding:9px}.mp-visual-settings label{margin:5px 0 2px}}
