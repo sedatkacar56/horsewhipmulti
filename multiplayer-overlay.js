@@ -153,15 +153,21 @@ mp$("mpHorseGap")?.addEventListener("input", (event) => {
 function mpPopulateHorses() {
   const select = mp$("mpHorse");
   if (!select) return;
-  const horses = window.HORSE_DATA || [];
+  // The game creates its roster as window.horses; HORSE_DATA is not exported.
+  const horses = window.HORSE_DATA || window.horses || [];
   if (!horses.length) { setTimeout(mpPopulateHorses, 100); return; }
+  const selectedName = select.value;
   select.replaceChildren();
-  horses.forEach((horse) => {
+  horses.forEach((horse, index) => {
+    const name = horse?.name || horse?.horseName || `Horse ${index + 1}`;
     const option = document.createElement("option");
-    option.value = horse.name;
-    option.textContent = horse.name;
+    option.value = name;
+    option.textContent = name;
     select.append(option);
   });
+  if (Array.from(select.options).some((option) => option.value === selectedName)) {
+    select.value = selectedName;
+  }
 }
 mpPopulateHorses();
 
