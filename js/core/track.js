@@ -1,1 +1,138 @@
-(function(_0x609104,_0x161dbc){const _0x316c00=_0x7829,_0x1787f7=_0x609104();while(!![]){try{const _0x32aae4=parseInt(_0x316c00(0x1e7))/0x1+-parseInt(_0x316c00(0x1e4))/0x2*(parseInt(_0x316c00(0x1f4))/0x3)+parseInt(_0x316c00(0x1c3))/0x4+parseInt(_0x316c00(0x1c2))/0x5*(-parseInt(_0x316c00(0x1ef))/0x6)+parseInt(_0x316c00(0x1c9))/0x7*(-parseInt(_0x316c00(0x1e3))/0x8)+parseInt(_0x316c00(0x1f1))/0x9*(-parseInt(_0x316c00(0x1fb))/0xa)+parseInt(_0x316c00(0x1da))/0xb*(parseInt(_0x316c00(0x1db))/0xc);if(_0x32aae4===_0x161dbc)break;else _0x1787f7['push'](_0x1787f7['shift']());}catch(_0x3f3859){_0x1787f7['push'](_0x1787f7['shift']());}}}(_0xfe68,0x8def1));const _0x117927=(function(){let _0x2afd4f=!![];return function(_0x166bb0,_0x1add6b){const _0x4a9ba7=_0x2afd4f?function(){const _0x355543=_0x7829;if(_0x1add6b){const _0xc40f22=_0x1add6b[_0x355543(0x1f9)](_0x166bb0,arguments);return _0x1add6b=null,_0xc40f22;}}:function(){};return _0x2afd4f=![],_0x4a9ba7;};}()),_0x448c94=_0x117927(this,function(){const _0x4557c8=_0x7829;return _0x448c94[_0x4557c8(0x1ed)]()[_0x4557c8(0x1d5)](_0x4557c8(0x1e8))[_0x4557c8(0x1ed)]()[_0x4557c8(0x1c6)](_0x448c94)[_0x4557c8(0x1d5)]('(((.+)+)+)+$');});function _0x7829(_0x1c7d07,_0x1b7483){_0x1c7d07=_0x1c7d07-0x1c2;const _0x5b0db5=_0xfe68();let _0x448c94=_0x5b0db5[_0x1c7d07];if(_0x7829['kYkDIZ']===undefined){var _0x117927=function(_0x4c1552){const _0x5e27f8='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x4a516b='',_0x469903='',_0x6cb40d=_0x4a516b+_0x117927;for(let _0x2afd4f=0x0,_0x166bb0,_0x1add6b,_0x4a9ba7=0x0;_0x1add6b=_0x4c1552['charAt'](_0x4a9ba7++);~_0x1add6b&&(_0x166bb0=_0x2afd4f%0x4?_0x166bb0*0x40+_0x1add6b:_0x1add6b,_0x2afd4f++%0x4)?_0x4a516b+=_0x6cb40d['charCodeAt'](_0x4a9ba7+0xa)-0xa!==0x0?String['fromCharCode'](0xff&_0x166bb0>>(-0x2*_0x2afd4f&0x6)):_0x2afd4f:0x0){_0x1add6b=_0x5e27f8['indexOf'](_0x1add6b);}for(let _0xc40f22=0x0,_0x3195a0=_0x4a516b['length'];_0xc40f22<_0x3195a0;_0xc40f22++){_0x469903+='%'+('00'+_0x4a516b['charCodeAt'](_0xc40f22)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x469903);};_0x7829['zOutGY']=_0x117927,_0x7829['ddGnQO']={},_0x7829['kYkDIZ']=!![];}const _0xfe684e=_0x5b0db5[0x0],_0x782923=_0x1c7d07+_0xfe684e,_0x52c8fb=_0x7829['ddGnQO'][_0x782923];if(!_0x52c8fb){const _0x2c0bb6=function(_0x52747b){this['hqXwCI']=_0x52747b,this['SMuBIz']=[0x1,0x0,0x0],this['fKLjTn']=function(){return'newState';},this['Ipumho']='\x5cw+\x20*\x5c(\x5c)\x20*{\x5cw+\x20*',this['tOVdXZ']='[\x27|\x22].+[\x27|\x22];?\x20*}';};_0x2c0bb6['prototype']['eUIdzp']=function(){const _0x41920a=new RegExp(this['Ipumho']+this['tOVdXZ']),_0x1933df=_0x41920a['test'](this['fKLjTn']['toString']())?--this['SMuBIz'][0x1]:--this['SMuBIz'][0x0];return this['zdtbOv'](_0x1933df);},_0x2c0bb6['prototype']['zdtbOv']=function(_0x49d967){if(!Boolean(~_0x49d967))return _0x49d967;return this['YyGhuT'](this['hqXwCI']);},_0x2c0bb6['prototype']['YyGhuT']=function(_0x5c0e24){for(let _0x1a6bf7=0x0,_0x167f61=this['SMuBIz']['length'];_0x1a6bf7<_0x167f61;_0x1a6bf7++){this['SMuBIz']['push'](Math['round'](Math['random']())),_0x167f61=this['SMuBIz']['length'];}return _0x5c0e24(this['SMuBIz'][0x0]);},new _0x2c0bb6(_0x7829)['eUIdzp'](),_0x448c94=_0x7829['zOutGY'](_0x448c94),_0x7829['ddGnQO'][_0x782923]=_0x448c94;}else _0x448c94=_0x52c8fb;return _0x448c94;}function _0xfe68(){const _0x505a66=['yMfJA2DYB3vUzfrVCa','ywrKq29SB3jtDg9W','yM9SzcaYnhb4iefYAwfS','C2vHCMnO','C2f2zq','Dgv4DejHC2vSAw5L','CMfJzuzPBMLZAgvK','C3rYB2TL','mJm3nJC5mdL2AKXirve','mtjnr0zzB3m','rKLosvni','y3jLyxrLtgLUzwfYr3jHzgLLBNq','iZG4oa','BgvUz3rO','CMDIysGXmdaSideWmcWGmtaWlcaWlJCP','BgLUzvDPzhrO','zMLSBfrLEhq','mZeWnZq4mejrzNruuG','mZm0mty0v2TQDvPr','CMvZDg9Yzq','yMfJA2DYB3vUzejVDhrVBq','mZa0oti1zuvrCMXH','kcGOlISPkYKRksSK','CMDIysGYntuSidi1nsWGmJu1lcaWlJqP','Dgv4DefSAwDU','iZHcnduXmW','Dg9W','Dg9tDhjPBMC','zMLSBfjLy3q','mZbqu3zssu0','iZaWma','mtC1mJe0n3bnANzosG','zMLSBfn0EwXL','i0ndmdaWma','nNLcDfzWCG','Bw92zvrV','yM9SzcaXnNb4iefYAwfS','zM9UDa','vfjbq0TFu1rzteu','yxbWBhK','iZaWnJzJyW','ndbMEhHPweS','odqXnJmWDw9gzfjc','mtGZndCXmMnMEujXvW','C3rYB2TLu3r5Bgu','i0zgrdCWma','y29UC3rYDwn0B3i','yMvNAw5qyxrO','CMDIysGYntuSidi1nsWGmJu1lcaWlJyP','n1vADefwza','CMDIysGYntuSidi1nsWGmJu1lcaWlJmP','iZrbnee0qq','y2vUDgvY','C2v0tgLUzurHC2G','BgLUzvrV','yM9SzcaYmNb4iefYAwfS','C3rYB2TLvgv4Da','iZy1ndmYmq'];_0xfe68=function(){return _0x505a66;};return _0xfe68();}_0x448c94();import{ctx}from'./canvas.js';export function drawTrack(_0x3195a0,_0x2c0bb6){const _0x12cd5d=_0x7829,{VIEW_W:_0x52747b,VIEW_H:_0x41920a,worldWidth:_0x1933df,laneGap:_0x49d967,laneOffset:_0x5c0e24,finishLine:_0x1a6bf7,FURLONGS_TOTAL:_0x167f61,START_X:_0x4641d7}=_0x3195a0,_0x86ad16=window[_0x12cd5d(0x1f8)]?.[_0x12cd5d(0x1d2)]||'#D2B48C',_0x1b445c=window[_0x12cd5d(0x1f8)]?.[_0x12cd5d(0x1e6)]||'#C19A6B',_0x63b36e=ctx[_0x12cd5d(0x1dd)](0x0,0x0,0x0,_0x41920a);_0x63b36e[_0x12cd5d(0x1d3)](0x0,_0x86ad16),_0x63b36e[_0x12cd5d(0x1d3)](0x1,_0x1b445c),ctx[_0x12cd5d(0x1f2)]=_0x63b36e,ctx[_0x12cd5d(0x1ee)](0x0,0x0,_0x1933df,_0x41920a),ctx['fillStyle']='#8B4513',ctx['fillRect'](0x0,_0x5c0e24-_0x49d967/0x2-0x8,_0x1933df,0x8);for(let _0x590d76=0x0;_0x590d76<_0x1933df;_0x590d76+=0x50){ctx[_0x12cd5d(0x1f2)]='#654321',ctx[_0x12cd5d(0x1ee)](_0x590d76,_0x5c0e24-_0x49d967/0x2-0xc,0x6,0x10);}const _0x524143=_0x5c0e24-_0x49d967/0x2+_0x2c0bb6['length']*_0x49d967;ctx[_0x12cd5d(0x1f2)]=_0x12cd5d(0x1eb),ctx[_0x12cd5d(0x1ee)](0x0,_0x524143,_0x1933df,0x8);for(let _0x141663=0x0;_0x141663<_0x1933df;_0x141663+=0x50){ctx['fillStyle']=_0x12cd5d(0x1d1),ctx[_0x12cd5d(0x1ee)](_0x141663,_0x524143-0x4,0x6,0x10);}drawStartingGate(_0x5c0e24,_0x49d967,_0x524143,_0x2c0bb6),ctx[_0x12cd5d(0x1c4)]=_0x12cd5d(0x1e9),ctx[_0x12cd5d(0x1e1)]=0x2,ctx[_0x12cd5d(0x1cd)]([0xa,0x5]);for(let _0x2611fb=0x1;_0x2611fb<_0x2c0bb6[_0x12cd5d(0x1df)];_0x2611fb++){ctx[_0x12cd5d(0x1c7)](),ctx[_0x12cd5d(0x1f5)](0x0,_0x5c0e24-_0x49d967/0x2+_0x2611fb*_0x49d967),ctx[_0x12cd5d(0x1ce)](_0x1933df,_0x5c0e24-_0x49d967/0x2+_0x2611fb*_0x49d967),ctx[_0x12cd5d(0x1d9)]();}ctx[_0x12cd5d(0x1cd)]([]),drawFurlongMarkers(_0x4641d7,_0x1a6bf7,_0x167f61,_0x5c0e24,_0x49d967,_0x524143),drawFinishLine(_0x1a6bf7,_0x41920a),ctx[_0x12cd5d(0x1f2)]=_0x12cd5d(0x1ca),ctx[_0x12cd5d(0x1ee)](0x30,_0x5c0e24-_0x49d967/0x2,0x4,_0x524143-(_0x5c0e24-_0x49d967/0x2));}function drawStartingGate(_0x49153c,_0x32567b,_0x381945,_0x513830){const _0x91d6b5=_0x7829,_0x21c9b0=0x1e,_0x1ccbae=0xf,_0x33d4c3=window['raceActive']||![],_0xeacfd4=window[_0x91d6b5(0x1d8)]||![];ctx[_0x91d6b5(0x1f2)]=_0x91d6b5(0x1cb),ctx[_0x91d6b5(0x1ee)](_0x21c9b0-0x5,_0x49153c-_0x32567b/0x2-0xa,0x5,_0x381945-(_0x49153c-_0x32567b/0x2)+0x14),ctx[_0x91d6b5(0x1ee)](_0x21c9b0+_0x1ccbae,_0x49153c-_0x32567b/0x2-0xa,0x5,_0x381945-(_0x49153c-_0x32567b/0x2)+0x14);for(let _0x34c504=0x0;_0x34c504<_0x513830[_0x91d6b5(0x1df)];_0x34c504++){const _0x2de350=_0x49153c-_0x32567b/0x2+_0x34c504*_0x32567b;ctx['fillStyle']='#666',ctx[_0x91d6b5(0x1ee)](_0x21c9b0-0x5,_0x2de350+_0x32567b-0x2,_0x1ccbae+0xa,0x3);if(!_0x33d4c3&&!_0xeacfd4){ctx['fillStyle']=_0x91d6b5(0x1e0),ctx[_0x91d6b5(0x1ee)](_0x21c9b0,_0x2de350,_0x1ccbae,_0x32567b-0x3);for(let _0x241af8=0x0;_0x241af8<0x4;_0x241af8++){ctx['fillStyle']=_0x91d6b5(0x1de),ctx[_0x91d6b5(0x1ee)](_0x21c9b0+_0x241af8*0x4,_0x2de350,0x2,_0x32567b-0x3);}}ctx[_0x91d6b5(0x1f2)]=_0x91d6b5(0x1c5),ctx[_0x91d6b5(0x1f7)]=_0x91d6b5(0x1f6),ctx['textAlign']=_0x91d6b5(0x1cc),ctx[_0x91d6b5(0x1e2)](_0x34c504+0x1,_0x21c9b0+_0x1ccbae/0x2,_0x2de350+_0x32567b/0x2+0x6);}}function drawFurlongMarkers(_0x523d78,_0x22013c,_0x51356d,_0x56f97c,_0x597b59,_0x27d390){const _0x1fc823=_0x7829;for(let _0x2c552f=0x1;_0x2c552f<=_0x51356d;_0x2c552f++){const _0x5a52a7=_0x523d78+(_0x22013c-_0x523d78)*(_0x2c552f/_0x51356d);ctx[_0x1fc823(0x1d6)](),ctx[_0x1fc823(0x1c4)]=_0x1fc823(0x1c8),ctx[_0x1fc823(0x1e1)]=0x3,ctx[_0x1fc823(0x1cd)]([0x8,0x6]),ctx[_0x1fc823(0x1c7)](),ctx[_0x1fc823(0x1f5)](_0x5a52a7,_0x56f97c-_0x597b59/0x2),ctx[_0x1fc823(0x1ce)](_0x5a52a7,_0x27d390),ctx['stroke'](),ctx['setLineDash']([]),ctx[_0x1fc823(0x1f2)]='#fff',ctx[_0x1fc823(0x1ee)](_0x5a52a7-0x3,_0x56f97c-_0x597b59/0x2-0x14,0x6,0x10),ctx[_0x1fc823(0x1f7)]=_0x1fc823(0x1cf),ctx[_0x1fc823(0x1ea)]=_0x1fc823(0x1cc),ctx[_0x1fc823(0x1d7)]=_0x1fc823(0x1ec),ctx[_0x1fc823(0x1f2)]=_0x1fc823(0x1fa),ctx[_0x1fc823(0x1c4)]='#fff',ctx[_0x1fc823(0x1e1)]=0x3,ctx[_0x1fc823(0x1d0)](_0x51356d-_0x2c552f+0x1+'f',_0x5a52a7,0x5),ctx[_0x1fc823(0x1e2)](_0x51356d-_0x2c552f+0x1+'f',_0x5a52a7,0x5),ctx[_0x1fc823(0x1e5)]();}}function drawFinishLine(_0x2f4587,_0x72284c){const _0x44c240=_0x7829,_0x2641ae=0x23;ctx[_0x44c240(0x1f2)]=_0x44c240(0x1f3),ctx[_0x44c240(0x1ee)](_0x2f4587-0x3,0x0,0x6,_0x72284c);const _0x3e9de1=0x14;for(let _0x4bedb2=0x0;_0x4bedb2<_0x72284c;_0x4bedb2+=_0x3e9de1){for(let _0x13b3ae=0x0;_0x13b3ae<_0x2641ae;_0x13b3ae+=_0x3e9de1){const _0x39ad8b=(_0x13b3ae/_0x3e9de1+_0x4bedb2/_0x3e9de1)%0x2===0x0;ctx[_0x44c240(0x1f2)]=_0x39ad8b?_0x44c240(0x1f0):'#fff',ctx['fillRect'](_0x2f4587+0x3,_0x4bedb2,_0x3e9de1,_0x3e9de1),ctx[_0x44c240(0x1ee)](_0x2f4587+0x3+_0x3e9de1,_0x4bedb2,_0x3e9de1,_0x3e9de1);}}ctx[_0x44c240(0x1f2)]='rgba(204,\x200,\x200,\x200.9)',ctx[_0x44c240(0x1ee)](_0x2f4587-0x14,0xa,_0x2641ae+0x28,0x23),ctx[_0x44c240(0x1f2)]=_0x44c240(0x1c5),ctx[_0x44c240(0x1f7)]=_0x44c240(0x1d4),ctx[_0x44c240(0x1ea)]='center',ctx[_0x44c240(0x1c4)]=_0x44c240(0x1f0),ctx[_0x44c240(0x1e1)]=0x4,ctx[_0x44c240(0x1d0)](_0x44c240(0x1dc),_0x2f4587+_0x2641ae/0x2-0xa,0x20),ctx[_0x44c240(0x1e2)](_0x44c240(0x1dc),_0x2f4587+_0x2641ae/0x2-0xa,0x20);}
+import { ctx } from "./canvas.js";
+
+const TRACK_ART = "../../assets/reference-race/track/";
+const LAYER_HEIGHTS = [90, 70, 90, 280, 47, 31, 120];
+const trackLayers = LAYER_HEIGHTS.map((_, index) => loadImage(`${TRACK_ART}${index + 1}.jpg`));
+const furlongMarker = loadImage(`${TRACK_ART}mr.png`);
+const pageBackground = loadImage("../../assets/reference-race/bg.jpg");
+
+function loadImage(src) {
+  const image = new Image();
+  image.src = src;
+  return image;
+}
+
+function drawTiled(image, y, height, width) {
+  if (!image.complete || !image.naturalWidth || height <= 0) return;
+  for (let x = 0; x < width; x += image.naturalWidth) {
+    ctx.drawImage(image, x, y, image.naturalWidth, height);
+  }
+}
+
+export function drawTrack(params, horses) {
+  const {
+    VIEW_W, VIEW_H, worldWidth, laneGap, laneOffset, finishLine,
+    FURLONGS_TOTAL, START_X
+  } = params;
+
+  ctx.fillStyle = "#4c8738";
+  ctx.fillRect(0, 0, worldWidth, VIEW_H);
+
+  const grass = trackLayers[3];
+  if (grass.complete && grass.naturalWidth) {
+    drawTiled(grass, 0, VIEW_H, worldWidth);
+  } else if (pageBackground.complete && pageBackground.naturalWidth) {
+    drawTiled(pageBackground, 0, VIEW_H, worldWidth);
+  }
+
+  const sourceHeight = LAYER_HEIGHTS.reduce((sum, height) => sum + height, 0);
+  const scaleY = Math.min(1, VIEW_H / sourceHeight);
+  let y = 0;
+  trackLayers.forEach((image, index) => {
+    const height = LAYER_HEIGHTS[index] * scaleY;
+    if (index !== 3) drawTiled(image, y, height, worldWidth);
+    y += height;
+  });
+
+  const topRail = laneOffset - laneGap / 2 - 8;
+  const bottomRail = laneOffset - laneGap / 2 + horses.length * laneGap;
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,.52)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([10, 7]);
+  for (let index = 1; index < horses.length; index++) {
+    const laneY = laneOffset - laneGap / 2 + index * laneGap;
+    ctx.beginPath();
+    ctx.moveTo(0, laneY);
+    ctx.lineTo(worldWidth, laneY);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  drawRail(topRail, worldWidth);
+  drawRail(bottomRail, worldWidth);
+  drawStartGate(START_X, topRail, bottomRail);
+  drawFurlongMarkers(START_X, finishLine, FURLONGS_TOTAL, topRail, bottomRail);
+  drawFinishLine(finishLine, VIEW_H);
+
+  if (VIEW_W > 0) {
+    ctx.fillStyle = "rgba(28,48,24,.58)";
+    ctx.fillRect(30, topRail, 4, Math.max(0, bottomRail - topRail));
+  }
+}
+
+function drawRail(y, width) {
+  ctx.fillStyle = "#ded9c8";
+  ctx.fillRect(0, y, width, 5);
+  ctx.fillStyle = "#727b78";
+  for (let x = 0; x < width; x += 38) ctx.fillRect(x, y - 3, 4, 11);
+}
+
+function drawStartGate(x, top, bottom) {
+  ctx.fillStyle = "#2e302c";
+  ctx.fillRect(x - 5, top, 5, bottom - top);
+  ctx.fillRect(x + 16, top, 5, bottom - top);
+  for (let index = 0; index < 6; index++) {
+    ctx.fillStyle = index % 2 ? "#d8d2bc" : "#3f443e";
+    ctx.fillRect(x + index * 2, top, 2, bottom - top);
+  }
+}
+
+function drawFurlongMarkers(start, finish, total, top, bottom) {
+  if (!total || !Number.isFinite(finish - start)) return;
+  for (let furlong = 1; furlong <= total; furlong++) {
+    const x = start + (finish - start) * (furlong / total);
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,.72)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(x, top);
+    ctx.lineTo(x, bottom);
+    ctx.stroke();
+    ctx.restore();
+
+    if (furlongMarker.complete && furlongMarker.naturalWidth) {
+      ctx.drawImage(furlongMarker, x - 20, Math.max(4, top - 52), 40, 40);
+    } else {
+      ctx.fillStyle = "#eee4c6";
+      ctx.fillRect(x - 16, Math.max(4, top - 30), 32, 20);
+    }
+    ctx.fillStyle = "#fff";
+    ctx.strokeStyle = "#111";
+    ctx.lineWidth = 3;
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "center";
+    ctx.strokeText(`${total - furlong + 1}f`, x, Math.max(18, top - 25));
+    ctx.fillText(`${total - furlong + 1}f`, x, Math.max(18, top - 25));
+  }
+}
+
+function drawFinishLine(x, height) {
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(x - 4, 0, 8, height);
+  const square = 16;
+  for (let y = 0; y < height; y += square) {
+    for (let column = 0; column < 2; column++) {
+      ctx.fillStyle = ((y / square + column) % 2) ? "#111" : "#fff";
+      ctx.fillRect(x + 4 + column * square, y, square, square);
+    }
+  }
+  ctx.fillStyle = "rgba(0,0,0,.72)";
+  ctx.fillRect(x - 34, 8, 68, 24);
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 14px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("FINISH", x, 25);
+}
