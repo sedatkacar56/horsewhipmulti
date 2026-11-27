@@ -1,32 +1,21 @@
 # Multiplayer setup
 
-The root page is the phone-friendly multiplayer game. The original single-device game is preserved at `/classic.html`.
-
-## Run locally
-
-Install Node.js 20 or later, then run:
-
-```sh
-npm install
-npm start
-```
-
-Open `http://localhost:10000` in a browser. For phone play on the same Wi-Fi, open the computer's local network IP with port `10000`.
+The home page keeps the original horse race game, including its horse roster, sprites, race track, AI runners, race rules, and results. The room panel lets up to three people each select one distinct horse. The server host simulates the original race and sends the shared horse positions to the other players.
 
 ## Deploy on Render
 
-This version needs a **Web Service** because rooms and live races use WebSockets. The current Static Site service cannot host the multiplayer server.
+This version needs a **Web Service** because rooms and race updates use WebSockets. The existing Static Site service cannot run the multiplayer server.
 
-1. Push these project files to the GitHub repository.
-2. In Render, create a **New Web Service** and connect that repository, or create a Blueprint from the included `render.yaml`.
-3. Use the repository root as the Root Directory. The service uses `npm install` to build and `npm start` to launch.
-4. Open the new service's `onrender.com` URL and share it with players. One person creates a room and shares the invite link or room code.
+1. Push the project files to the GitHub repository.
+2. In Render, create a **New Web Service** and connect that repository. You can also create a Blueprint from the included `render.yaml`.
+3. Use the repository root as the Root Directory. Set the build command to `npm install` and the start command to `npm start`.
+4. Open the new service's `.onrender.com` URL. One person creates a room and shares its invite link or code.
 
-Rooms are kept in memory while the server is running. If Render restarts the service, active rooms end and players create a new room.
+The original single-device game page is also available at `/classic.html`.
 
-## Game rules in this version
+## Playing
 
-- Rooms support 2–8 players, with one unique horse per player.
-- The room creator is the host and starts the race once at least two players have joined.
-- Whip: 10 uses; spur: 3 uses; block: 3 uses and slows a horse close ahead for a short time.
-- Players can use the large touch buttons on phones or W, Q, and E on a keyboard.
+- The first person to create a room is host. Two or three players can join; each chooses a different horse from the game's original roster.
+- The host starts the race. The existing race roster and AI runners stay in the race.
+- Each player uses the original game's whip, spur, and pressure/block powers on their selected horse. The multiplayer buttons work on phones; the original keyboard controls also work.
+- Rooms live in server memory. If Render restarts the Web Service, players create a new room.
